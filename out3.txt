@@ -1,0 +1,77 @@
+======================================================================
+AML HYBRID DETECTION FRAMEWORK -- EXPERIMENT PIPELINE
+======================================================================
+
+[1/7] Generating synthetic transaction dataset...
+Generating synthetic AML dataset...
+  Total transactions: 200,000
+  Normal: 180,000 | Fraudulent: 20,000 (10.0%)
+  Starting normal generator...
+  Normal done. Starting fraud generator...
+    Fraud count: 0/20000
+    Fraud count: 6328/20000
+    Fraud count: 12630/20000
+    Fraud count: 18857/20000
+  Fraud done. Extending & Compiling DataFrame...
+
+  Laundering pattern distribution:
+    large_transfer: 635 transactions
+    layering: 2868 transactions
+    structuring: 3189 transactions
+    rapid_fire: 10752 transactions
+    round_tripping: 2556 transactions
+
+  Dataset saved to: D:\AML\data\synthetic_transactions.csv
+
+[2/7] Extracting features...
+Feature extraction complete:
+  Shape: (200000, 12)
+  Features: ['amount', 'amount_zscore', 'tx_frequency_1h', 'tx_frequency_24h', 'unique_receivers_24h', 'avg_amount_deviation', 'time_since_last_tx', 'is_round_amount', 'amount_to_threshold_ratio', 'is_high_amount', 'balance_diff', 'is_account_drained']
+
+[3/7] Training Isolation Forest...
+Training Isolation Forest...
+  Samples: 200,000 | Features: 12
+  Training complete.
+  Model saved to: D:\AML\ml\models\isolation_forest.joblib
+
+[4/7] Training One-Class SVM (baseline)...
+  Subsampled 50,000 transactions for SVM training...
+
+[5/7] Computing rule-based scores...
+Traceback (most recent call last):
+  File "D:\AML\run_experiments.py", line 242, in <module>
+    main()
+  File "D:\AML\run_experiments.py", line 114, in main
+    rule_scores, rule_details = rule_engine.compute_scores(
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\AML\ml\rule_engine.py", line 248, in compute_scores
+    rule_scores["rapid_frequency"] = self._compute_rapid_frequency_batch(df)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\AML\ml\rule_engine.py", line 329, in _compute_rapid_frequency_batch
+    df["rapid"] = (rolling_count > RAPID_FREQUENCY_THRESHOLD).astype(float)
+    ~~^^^^^^^^^
+  File "C:\Users\Admin\anaconda3\Lib\site-packages\pandas\core\frame.py", line 4091, in __setitem__
+    self._set_item(key, value)
+  File "C:\Users\Admin\anaconda3\Lib\site-packages\pandas\core\frame.py", line 4300, in _set_item
+    value, refs = self._sanitize_column(value)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\anaconda3\Lib\site-packages\pandas\core\frame.py", line 5036, in _sanitize_column
+    return _reindex_for_setitem(value, self.index)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\anaconda3\Lib\site-packages\pandas\core\frame.py", line 12309, in _reindex_for_setitem
+    raise err
+  File "C:\Users\Admin\anaconda3\Lib\site-packages\pandas\core\frame.py", line 12304, in _reindex_for_setitem
+    reindexed_value = value.reindex(index)._values
+                      ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\anaconda3\Lib\site-packages\pandas\core\series.py", line 4977, in reindex
+    return super().reindex(
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\anaconda3\Lib\site-packages\pandas\core\generic.py", line 5521, in reindex
+    return self._reindex_axes(
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\anaconda3\Lib\site-packages\pandas\core\generic.py", line 5544, in _reindex_axes
+    new_index, indexer = ax.reindex(
+                         ^^^^^^^^^^^
+  File "C:\Users\Admin\anaconda3\Lib\site-packages\pandas\core\indexes\base.py", line 4433, in reindex
+    raise ValueError("cannot reindex on an axis with duplicate labels")
+ValueError: cannot reindex on an axis with duplicate labels

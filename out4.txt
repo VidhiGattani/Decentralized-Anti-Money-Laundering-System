@@ -1,0 +1,34 @@
+======================================================================
+AML HYBRID DETECTION FRAMEWORK -- EXPERIMENT PIPELINE
+======================================================================
+
+[1/7] Generating synthetic transaction dataset...
+Generating synthetic AML dataset...
+  Total transactions: 200,000
+  Normal: 180,000 | Fraudulent: 20,000 (10.0%)
+  Starting normal generator...
+    Vectorizing senders and receivers...
+    Vectorizing amounts and types...
+    Compiling transactions list...
+      Appended 0/180000
+      Appended 50000/180000
+      Appended 100000/180000
+      Appended 150000/180000
+    Done compiling list.
+  Normal done. Starting fraud generator...
+    Fraud count: 0/20000
+    Fraud count: 6328/20000
+    Fraud count: 12630/20000
+    Fraud count: 18857/20000
+  Fraud done. Extending & Compiling DataFrame...
+
+  Laundering pattern distribution:
+    large_transfer: 635 transactions
+    layering: 2868 transactions
+    structuring: 3189 transactions
+    rapid_fire: 10752 transactions
+    round_tripping: 2556 transactions
+
+  Dataset saved to: D:\AML\data\synthetic_transactions.csv
+
+[2/7] Extracting features...

@@ -1,0 +1,263 @@
+{
+  "method_comparison": [
+    {
+      "method": "Isolation Forest",
+      "precision": 0.9834,
+      "recall": 0.4917,
+      "f1_score": 0.6556,
+      "accuracy": 0.94834,
+      "true_positives": 9834,
+      "false_positives": 166,
+      "true_negatives": 179834,
+      "false_negatives": 10166,
+      "auc_roc": 0.9917253766666667
+    },
+    {
+      "method": "One-Class SVM",
+      "precision": 0.7737,
+      "recall": 0.38685,
+      "f1_score": 0.5157999999999999,
+      "accuracy": 0.92737,
+      "true_positives": 7737,
+      "false_positives": 2263,
+      "true_negatives": 177737,
+      "false_negatives": 12263,
+      "auc_roc": 0.8592810183333334
+    },
+    {
+      "method": "Rule-Based",
+      "precision": 0.7843945423536101,
+      "recall": 0.82785,
+      "f1_score": 0.8055366352048263,
+      "accuracy": 0.96003,
+      "true_positives": 16557,
+      "false_positives": 4551,
+      "true_negatives": 175449,
+      "false_negatives": 3443,
+      "auc_roc": 0.9078111684722221
+    },
+    {
+      "method": "Hybrid (Proposed)",
+      "precision": 0.8910746983426452,
+      "recall": 0.94895,
+      "f1_score": 0.919102157437226,
+      "accuracy": 0.983295,
+      "true_positives": 18979,
+      "false_positives": 2320,
+      "true_negatives": 177680,
+      "false_negatives": 1021,
+      "auc_roc": 0.9917253766666667
+    }
+  ],
+  "ablation_study": [
+    {
+      "alpha": 0.0,
+      "beta": 1.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "auc_roc": 0.0,
+      "n_suspicious": 0
+    },
+    {
+      "alpha": 0.1,
+      "beta": 0.9,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "auc_roc": 0.0,
+      "n_suspicious": 0
+    },
+    {
+      "alpha": 0.2,
+      "beta": 0.8,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "auc_roc": 0.0,
+      "n_suspicious": 0
+    },
+    {
+      "alpha": 0.3,
+      "beta": 0.7,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "auc_roc": 0.0,
+      "n_suspicious": 0
+    },
+    {
+      "alpha": 0.4,
+      "beta": 0.6,
+      "precision": 1.0,
+      "recall": 0.0008,
+      "f1_score": 0.001598721023181455,
+      "auc_roc": 0.9917716486111112,
+      "n_suspicious": 16
+    },
+    {
+      "alpha": 0.5,
+      "beta": 0.5,
+      "precision": 1.0,
+      "recall": 0.09605,
+      "f1_score": 0.17526572692851602,
+      "auc_roc": 0.9919422522222223,
+      "n_suspicious": 1921
+    },
+    {
+      "alpha": 0.6,
+      "beta": 0.4,
+      "precision": 0.9976603626437902,
+      "recall": 0.25585,
+      "f1_score": 0.4072585459031398,
+      "auc_roc": 0.9919744869444443,
+      "n_suspicious": 5129
+    },
+    {
+      "alpha": 0.7,
+      "beta": 0.3,
+      "precision": 0.9960883280757098,
+      "recall": 0.3947,
+      "f1_score": 0.5653715308863025,
+      "auc_roc": 0.9919406030555554,
+      "n_suspicious": 7925
+    },
+    {
+      "alpha": 0.8,
+      "beta": 0.2,
+      "precision": 0.9879148093115404,
+      "recall": 0.49865,
+      "f1_score": 0.6627679016447915,
+      "auc_roc": 0.9918788675,
+      "n_suspicious": 10095
+    },
+    {
+      "alpha": 0.9,
+      "beta": 0.1,
+      "precision": 0.9570585077831455,
+      "recall": 0.62405,
+      "f1_score": 0.7554856087890803,
+      "auc_roc": 0.9918053783333334,
+      "n_suspicious": 13041
+    },
+    {
+      "alpha": 1.0,
+      "beta": 0.0,
+      "precision": 0.9463540631829922,
+      "recall": 0.71445,
+      "f1_score": 0.8142112310892048,
+      "auc_roc": 0.9917253766666667,
+      "n_suspicious": 15099
+    }
+  ],
+  "per_pattern_detection": {
+    "Isolation Forest": {
+      "round_tripping": {
+        "detection_rate": 0.998414585810543,
+        "detected": 2519,
+        "total": 2523
+      },
+      "structuring": {
+        "detection_rate": 0.3277284263959391,
+        "detected": 1033,
+        "total": 3152
+      },
+      "layering": {
+        "detection_rate": 0.7908127208480565,
+        "detected": 2238,
+        "total": 2830
+      },
+      "rapid_fire": {
+        "detection_rate": 0.31414597441685477,
+        "detected": 3340,
+        "total": 10632
+      },
+      "large_transfer": {
+        "detection_rate": 0.9261637239165329,
+        "detected": 577,
+        "total": 623
+      }
+    },
+    "One-Class SVM": {
+      "round_tripping": {
+        "detection_rate": 0.8069758224336108,
+        "detected": 2036,
+        "total": 2523
+      },
+      "structuring": {
+        "detection_rate": 0.27220812182741116,
+        "detected": 858,
+        "total": 3152
+      },
+      "layering": {
+        "detection_rate": 0.5441696113074205,
+        "detected": 1540,
+        "total": 2830
+      },
+      "rapid_fire": {
+        "detection_rate": 0.24548532731376976,
+        "detected": 2610,
+        "total": 10632
+      },
+      "large_transfer": {
+        "detection_rate": 0.9518459069020867,
+        "detected": 593,
+        "total": 623
+      }
+    },
+    "Rule-Based": {
+      "round_tripping": {
+        "detection_rate": 1.0,
+        "detected": 2523,
+        "total": 2523
+      },
+      "structuring": {
+        "detection_rate": 0.7991751269035533,
+        "detected": 2519,
+        "total": 3152
+      },
+      "layering": {
+        "detection_rate": 0.8385159010600707,
+        "detected": 2373,
+        "total": 2830
+      },
+      "rapid_fire": {
+        "detection_rate": 0.8009781790820165,
+        "detected": 8516,
+        "total": 10632
+      },
+      "large_transfer": {
+        "detection_rate": 0.985553772070626,
+        "detected": 614,
+        "total": 623
+      }
+    },
+    "Hybrid (Proposed)": {
+      "round_tripping": {
+        "detection_rate": 1.0,
+        "detected": 2523,
+        "total": 2523
+      },
+      "structuring": {
+        "detection_rate": 1.0,
+        "detected": 3152,
+        "total": 3152
+      },
+      "layering": {
+        "detection_rate": 1.0,
+        "detected": 2830,
+        "total": 2830
+      },
+      "rapid_fire": {
+        "detection_rate": 0.9049097065462754,
+        "detected": 9621,
+        "total": 10632
+      },
+      "large_transfer": {
+        "detection_rate": 0.9983948635634029,
+        "detected": 622,
+        "total": 623
+      }
+    }
+  }
+}

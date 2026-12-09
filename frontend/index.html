@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Blockchain-Based Anti-Money Laundering Framework with Hybrid ML Detection - Real-time transaction monitoring dashboard">
+    <title>AML Shield — Hybrid Detection Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Ethers.js -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.11.0/dist/ethers.umd.min.js"></script>
+    
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- ─── Background Effects ──────────────────────────────────────────── -->
+    <div class="bg-effects">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+        <div class="bg-orb bg-orb-3"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- ─── Header ──────────────────────────────────────────────────────── -->
+    <header id="app-header">
+        <div class="header-content">
+            <div class="logo-group">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 4L36 12V28L20 36L4 28V12L20 4Z" stroke="url(#logo-gradient)" stroke-width="2" fill="none"/>
+                        <path d="M20 10L30 15V25L20 30L10 25V15L20 10Z" fill="url(#logo-gradient)" opacity="0.3"/>
+                        <path d="M20 16L26 19V25L20 28L14 25V19L20 16Z" fill="url(#logo-gradient)"/>
+                        <defs>
+                            <linearGradient id="logo-gradient" x1="4" y1="4" x2="36" y2="36">
+                                <stop offset="0%" stop-color="#00d4ff"/>
+                                <stop offset="100%" stop-color="#7b68ee"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1>AML Shield</h1>
+                    <span class="subtitle">Hybrid Detection Dashboard</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <button id="connect-wallet-btn" class="wallet-btn" onclick="connectWallet()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M16 12h.01"/>
+                    </svg>
+                    <span id="wallet-btn-text">Connect Wallet</span>
+                </button>
+                <div id="blockchain-status" class="status-badge status-disconnected">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Blockchain: Disconnected</span>
+                </div>
+                <div id="ml-status" class="status-badge status-disconnected">
+                    <span class="status-dot"></span>
+                    <span class="status-text">ML Model: Loading...</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ─── Main Dashboard ──────────────────────────────────────────────── -->
+    <main id="dashboard">
+        
+        <!-- ─── Stats Row ───────────────────────────────────────────────── -->
+        <section id="stats-section" class="stats-grid">
+            <div class="stat-card" id="stat-total">
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="total-count">0</span>
+                    <span class="stat-label">Total Transactions</span>
+                </div>
+            </div>
+            <div class="stat-card stat-normal" id="stat-normal">
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="normal-count">0</span>
+                    <span class="stat-label">Normal</span>
+                </div>
+            </div>
+            <div class="stat-card stat-suspicious" id="stat-suspicious">
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="suspicious-count">0</span>
+                    <span class="stat-label">Suspicious</span>
+                </div>
+            </div>
+            <div class="stat-card stat-flagged" id="stat-flagged">
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="flagged-count">0</span>
+                    <span class="stat-label">Flagged Accounts</span>
+                </div>
+            </div>
+            <div class="stat-card" id="stat-rate">
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="detection-rate">0%</span>
+                    <span class="stat-label">Detection Rate</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Main Grid ───────────────────────────────────────────────── -->
+        <div class="main-grid">
+            
+            <!-- ─── Submit Transaction Panel ─────────────────────────────── -->
+            <section class="glass-card" id="submit-section">
+                <div class="card-header">
+                    <h2>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header-icon"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                        Submit Transaction
+                    </h2>
+                    <span class="card-badge">Real-time Analysis</span>
+                </div>
+                <form id="transaction-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sender-id">Sender Account</label>
+                            <input type="text" id="sender-id" placeholder="e.g., ACC_0001" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="receiver-id">Receiver Account</label>
+                            <input type="text" id="receiver-id" placeholder="e.g., ACC_0042" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tx-amount">Amount</label>
+                            <div class="input-with-prefix">
+                                <span class="input-prefix" id="currency-prefix">&#8377;</span>
+                                <input type="number" id="tx-amount" placeholder="25,000" min="0.0001" step="any" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Currency</label>
+                            <div class="currency-pills" id="currency-selector">
+                                <button type="button" class="currency-pill active" data-currency="INR">&#8377; INR</button>
+                                <button type="button" class="currency-pill" data-currency="USD">$ USD</button>
+                                <button type="button" class="currency-pill" data-currency="ETH">&#926; ETH</button>
+                                <button type="button" class="currency-pill" data-currency="BTC">&#8383; BTC</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tx-type">Transaction Type</label>
+                            <select id="tx-type">
+                                <option value="TRANSFER">Transfer</option>
+                                <option value="PAYMENT">Payment</option>
+                                <option value="DEPOSIT">Deposit</option>
+                                <option value="WITHDRAWAL">Withdrawal</option>
+                                <option value="CRYPTO_SWAP">Crypto Swap</option>
+                                <option value="CROSS_CHAIN">Cross-Chain Bridge</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" id="submit-btn" class="btn-primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        Analyze Transaction
+                    </button>
+                </form>
+                
+                <!-- Analysis Result -->
+                <div id="analysis-result" class="analysis-result hidden">
+                    <div class="result-header">
+                        <span id="result-icon" class="result-icon"></span>
+                        <div>
+                            <h3 id="result-classification">--</h3>
+                            <span id="result-tx-id" class="mono">--</span>
+                        </div>
+                    </div>
+                    <div class="score-bars">
+                        <div class="score-bar-group">
+                            <div class="score-bar-label">
+                                <span>ML Anomaly Score</span>
+                                <span id="anomaly-score-val" class="mono">0.00</span>
+                            </div>
+                            <div class="score-bar-track"><div id="anomaly-score-bar" class="score-bar-fill if-color"></div></div>
+                        </div>
+                        <div class="score-bar-group">
+                            <div class="score-bar-label">
+                                <span>Rule-Based Score</span>
+                                <span id="rule-score-val" class="mono">0.00</span>
+                            </div>
+                            <div class="score-bar-track"><div id="rule-score-bar" class="score-bar-fill rule-color"></div></div>
+                        </div>
+                        <div class="score-bar-group">
+                            <div class="score-bar-label">
+                                <span>Hybrid Risk Score</span>
+                                <span id="hybrid-score-val" class="mono bold">0.00</span>
+                            </div>
+                            <div class="score-bar-track"><div id="hybrid-score-bar" class="score-bar-fill hybrid-color"></div></div>
+                        </div>
+                    </div>
+                    <div id="rule-breakdown" class="rule-breakdown"></div>
+                </div>
+            </section>
+            
+            <!-- ─── Charts Panel ─────────────────────────────────────────── -->
+            <section class="glass-card" id="charts-section">
+                <div class="card-header">
+                    <h2>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header-icon"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        Analytics
+                    </h2>
+                    <div class="chart-tabs">
+                        <button class="chart-tab active" data-chart="distribution">Distribution</button>
+                        <button class="chart-tab" data-chart="timeline">Timeline</button>
+                        <button class="chart-tab" data-chart="breakdown">Breakdown</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart-distribution"></canvas>
+                    <canvas id="chart-timeline" class="hidden"></canvas>
+                    <canvas id="chart-breakdown" class="hidden"></canvas>
+                </div>
+            </section>
+        </div>
+
+        <!-- ─── CSV Upload Panel ─────────────────────────────────────────── -->
+        <section class="glass-card" id="upload-section">
+            <div class="card-header">
+                <h2>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header-icon"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Batch Upload
+                </h2>
+                <span class="card-badge">CSV / Excel</span>
+            </div>
+            <div id="upload-dropzone" class="upload-dropzone">
+                <div class="dropzone-content">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" class="dropzone-icon">
+                        <path d="M24 32V16M16 22l8-8 8 8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M40 32a8 8 0 00-8-8h-1.2A12 12 0 108 28" stroke-linecap="round"/>
+                    </svg>
+                    <p class="dropzone-text">Drag & drop a CSV or Excel file here</p>
+                    <p class="dropzone-sub">or click to browse</p>
+                    <input type="file" id="file-input" accept=".csv,.xlsx,.xls" class="file-input-hidden">
+                </div>
+            </div>
+            <!-- Upload Progress & Results -->
+            <div id="upload-progress" class="upload-progress hidden">
+                <div class="progress-bar-container">
+                    <div id="upload-progress-bar" class="progress-bar-fill"></div>
+                </div>
+                <span id="upload-status-text" class="mono">Processing...</span>
+            </div>
+            <div id="upload-results" class="upload-results hidden">
+                <div class="upload-stats-row">
+                    <div class="upload-stat">
+                        <span class="upload-stat-val" id="upload-total">0</span>
+                        <span class="upload-stat-label">Processed</span>
+                    </div>
+                    <div class="upload-stat suspicious">
+                        <span class="upload-stat-val" id="upload-suspicious">0</span>
+                        <span class="upload-stat-label">Suspicious</span>
+                    </div>
+                    <div class="upload-stat normal">
+                        <span class="upload-stat-val" id="upload-normal">0</span>
+                        <span class="upload-stat-label">Normal</span>
+                    </div>
+                    <div class="upload-stat">
+                        <span class="upload-stat-val" id="upload-rate">0%</span>
+                        <span class="upload-stat-label">Detection Rate</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Flagged Accounts Panel ───────────────────────────────────── -->
+        <section class="glass-card" id="accounts-section">
+            <div class="card-header">
+                <h2>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header-icon"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                    Flagged Accounts
+                </h2>
+                <div class="feed-controls">
+                    <button id="filter-flagged" class="filter-btn active" onclick="loadAccounts(true)">Flagged</button>
+                    <button id="filter-all-accounts" class="filter-btn" onclick="loadAccounts(false)">All</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <table id="accounts-table">
+                    <thead>
+                        <tr>
+                            <th>Account ID</th>
+                            <th>Risk Score</th>
+                            <th>Total Sent</th>
+                            <th>Total Received</th>
+                            <th>TX Count</th>
+                            <th>Unique Receivers</th>
+                            <th>Last Active</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="accounts-tbody">
+                        <tr class="empty-row"><td colspan="8">No accounts yet. Submit transactions to build profiles.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ─── Transaction Feed ────────────────────────────────────────── -->
+        <section class="glass-card" id="feed-section">
+            <div class="card-header">
+                <h2>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header-icon"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    Live Transaction Feed
+                </h2>
+                <div class="feed-controls">
+                    <button id="filter-all" class="filter-btn active">All</button>
+                    <button id="filter-suspicious" class="filter-btn">Suspicious Only</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <table id="transaction-table">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>TX ID</th>
+                            <th>Sender</th>
+                            <th>Receiver</th>
+                            <th>Amount</th>
+                            <th>ML Score</th>
+                            <th>Rule Score</th>
+                            <th>Hybrid Score</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transaction-tbody">
+                        <tr class="empty-row">
+                            <td colspan="9">No transactions yet. Submit a transaction to begin analysis.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ─── Architecture Info ───────────────────────────────────────── -->
+        <section class="glass-card" id="architecture-section">
+            <div class="card-header">
+                <h2>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header-icon"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    System Architecture
+                </h2>
+            </div>
+            <div class="architecture-flow">
+                <div class="arch-step">
+                    <div class="arch-icon">&#128221;</div>
+                    <div class="arch-label">Transaction Input</div>
+                    <div class="arch-desc">User submits or uploads CSV</div>
+                </div>
+                <div class="arch-arrow">&rarr;</div>
+                <div class="arch-step">
+                    <div class="arch-icon">&#129302;</div>
+                    <div class="arch-label">Isolation Forest</div>
+                    <div class="arch-desc">Elliptic-trained ML model</div>
+                </div>
+                <div class="arch-arrow">+</div>
+                <div class="arch-step">
+                    <div class="arch-icon">&#128203;</div>
+                    <div class="arch-label">10 AML Rules</div>
+                    <div class="arch-desc">Account behavioral analysis</div>
+                </div>
+                <div class="arch-arrow">&rarr;</div>
+                <div class="arch-step highlight">
+                    <div class="arch-icon">&#9889;</div>
+                    <div class="arch-label">Hybrid Score</div>
+                    <div class="arch-desc">S = &alpha;A + &beta;R</div>
+                </div>
+                <div class="arch-arrow">&rarr;</div>
+                <div class="arch-step">
+                    <div class="arch-icon">&#9939;&#65039;</div>
+                    <div class="arch-label">Blockchain</div>
+                    <div class="arch-desc">Sepolia immutable audit</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ─── Footer ──────────────────────────────────────────────────────── -->
+    <footer>
+        <p>AML Shield &mdash; Blockchain-Based Anti-Money Laundering Framework with Hybrid Detection</p>
+        <p class="footer-sub">Research Project &bull; Isolation Forest &times; Rule Engine &times; Ethereum Blockchain</p>
+    </footer>
+
+    <script src="js/web3_client.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/charts.js"></script>
+</body>
+</html>
